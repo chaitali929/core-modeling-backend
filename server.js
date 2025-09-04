@@ -20,8 +20,8 @@ app.use(express.json());
 
 // ✅ Setup CORS
 const allowedOrigins = [
-  "http://localhost:3000", // local frontend
-  process.env.FRONTEND_URL, // your deployed frontend (Render static site)
+  "https://core-modeling-frontend.onrender.com"// local frontend
+  // process.env.FRONTEND_URL, // your deployed frontend (Render static site)
 ];
 
 app.use(
