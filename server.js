@@ -5,53 +5,68 @@ import cors from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
 import authRoutes from "./routes/auth.js";
-import artistRoutes from "./routes/artistRoutes.js"; // ✅ new
-import User from "./models/User.js";
+import artistRoutes from "./routes/artistRoutes.js";
 import jobRoutes from "./routes/jobRoutes.js";
 import blogRoutes from "./routes/blogRoutes.js";
 import applicationRoutes from "./routes/applicationRoutes.js";
-
 import userRoutes from "./routes/userRoutes.js";
-
-
+import User from "./models/User.js";
 
 dotenv.config();
 connectDB();
 
 const app = express();
-app.use(cors());
 app.use(express.json());
+
+// ✅ Setup CORS
+const allowedOrigins = [
+  "http://localhost:3000", // local frontend
+  process.env.FRONTEND_URL, // your deployed frontend (Render static site)
+];
+
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      // allow requests with no origin (like Postman/mobile apps)
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.includes(origin)) return callback(null, true);
+      return callback(new Error("Not allowed by CORS"));
+    },
+    credentials: true,
+  })
+);
 
 // Serve uploaded files
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-
 // Routes
 app.use("/api/auth", authRoutes);
-
 app.use("/api/jobs", jobRoutes);
 app.use("/api/blogs", blogRoutes);
-app.use("/api/artists", artistRoutes); // ✅ register new route
+app.use("/api/artists", artistRoutes);
 app.use("/api/applications", applicationRoutes);
 app.use("/api/users", userRoutes);
 
-
-// Pre-create admin if not exists
+// ✅ Create admin if not exists
 const createAdmin = async () => {
-  const adminExists = await User.findOne({ email: "admin@gmail.com" });
-  if (!adminExists) {
-    await User.create({
-      name: "Admin",
-      role: "admin",
-      email: "admin@gmail.com",
-      password: "admin123",
-    });
-    console.log("Admin user created: admin@gmail.com / admin123");
+  try {
+    const adminExists = await User.findOne({ email: "admin@gmail.com" });
+    if (!adminExists) {
+      await User.create({
+        name: "Admin",
+        role: "admin",
+        email: "admin@gmail.com",
+        password: "admin123",
+      });
+      console.log("✅ Admin user created: admin@gmail.com / admin123");
+    }
+  } catch (err) {
+    console.error("❌ Error creating admin:", err);
   }
 };
 createAdmin();
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
